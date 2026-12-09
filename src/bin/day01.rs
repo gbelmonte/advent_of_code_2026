@@ -1,6 +1,6 @@
-use std::collections::HashMap;
-use std::collections::BinaryHeap;
 use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::collections::HashMap;
 
 const INPUT: &str = include_str!("../../input/day01.txt");
 
@@ -10,18 +10,17 @@ fn main() {
 }
 
 fn part1(input: &str) -> i32 {
-    let mut counts = input.lines()
+    let mut counts: BinaryHeap<_> = input
+        .lines()
         .map(|line| line.parse::<i32>().unwrap())
         .fold(HashMap::new(), |mut acc, num| {
             *acc.entry(num).or_insert(0) += 1;
             acc
         })
-        .iter()
-        .fold(BinaryHeap::new(), |mut acc, (&num, &count)| {
-            acc.push((count, num));
-            acc
-        });
-    
+        .into_iter()
+        .map(|(num, count)| (count, num))
+        .collect();
+
     std::iter::from_fn(|| counts.pop())
         .take(3)
         .map(|(_, num)| num)
@@ -29,18 +28,17 @@ fn part1(input: &str) -> i32 {
 }
 
 fn part2(input: &str) -> i32 {
-    let mut counts = input.lines()
+    let mut counts: BinaryHeap<_> = input
+        .lines()
         .map(|line| line.parse::<i32>().unwrap())
         .fold(HashMap::new(), |mut acc, num| {
             *acc.entry(num).or_insert(0) += 1;
             acc
         })
-        .iter()
-        .fold(BinaryHeap::new(), |mut acc, (&num, &count)| {
-            acc.push(Reverse((count, num)));
-            acc
-        });
-    
+        .into_iter()
+        .map(|(num, count)| Reverse((count, num)))
+        .collect();
+
     std::iter::from_fn(|| counts.pop())
         .take(3)
         .map(|Reverse((_, num))| num)
