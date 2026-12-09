@@ -1,0 +1,9 @@
+/target
+
+# Advent of Code asks that puzzle inputs not be shared publicly
+/input/
+
+# OS / editor files
+.DS_Store
+.idea/
+.vscode/
