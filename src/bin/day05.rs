@@ -1,0 +1,117 @@
+const INPUT: &str = include_str!("../../input/day05.txt");
+
+fn main() {
+    println!("Part 1: {}", part1(INPUT));
+    // println!("Part 2: {}", part2(INPUT));
+}
+
+fn part1(input: &str) -> i32 {
+    let buttons: Vec<_> = input.split(' ').map(parse_button).collect();
+
+    0
+}
+
+// fn part2(input: &str) -> i32 {
+
+// }
+
+fn parse_button(s: &str) -> Box<dyn Fn(i32) -> i32>{
+    let inner = s[1..s.len() - 1].to_string();
+    if inner == "oct" {
+        return Box::new(oct());
+    } else if inner == "bksp" {
+        return Box::new(bksp());
+    }
+
+    let op = inner.chars().nth(0).unwrap();
+
+    match op {
+        '*' => {
+            let n = inner[1..].parse::<i32>().unwrap();
+            return Box::new(a_multiply(n));
+        },
+        '/' => {
+            let n = inner[1..].parse::<i32>().unwrap();
+            return Box::new(a_divide(n));
+        },
+        _ => {
+            let parts: Vec<_> = inner.split("->").collect();
+            if parts.len() == 2 {
+                let a = parts[0].parse::<i32>().unwrap();
+                let b = parts[1].parse::<i32>().unwrap();
+                return Box::new(a_to_b(a, b));
+            } else {
+                let n = inner.parse::<i32>().unwrap();
+                return Box::new(a(n));
+            }
+        }
+    }
+}
+
+fn a(a: i32) -> impl Fn(i32) -> i32 {
+    move |input| {
+        if input == 0 {
+            return a;
+        }
+
+        let mut input_string = input.to_string();
+        input_string.push_str(&a.to_string());
+        input_string.parse::<i32>().unwrap()
+    }
+}
+
+fn a_multiply(a: i32) -> impl Fn(i32) -> i32 {
+    move |input| {
+        input * a
+    }
+}
+
+fn a_divide(a: i32) -> impl Fn(i32) -> i32 {
+    move |input| {
+        input / a
+    }
+}
+
+fn a_to_b(a: i32, b:i32) -> impl Fn(i32) -> i32 {
+    move |input| {
+        input.to_string()
+            .replace(&a.to_string(), &b.to_string())
+            .parse::<i32>()
+            .unwrap()
+    }
+}
+
+fn bksp() -> impl Fn(i32) -> i32 {
+    let remove_single_digit = a_divide(10);
+    move |input| {
+        if input == 0 {
+            return 0;
+        }
+
+        remove_single_digit(input)
+    }
+}
+
+fn oct() -> impl Fn(i32) -> i32 {
+    move |input| {
+        format!("{:o}", input).to_string().parse::<i32>().unwrap()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rstest::rstest;
+
+    #[rstest]
+    #[case("[9] [*9] [/2] [1->9] [oct] [bksp]", 4268)]
+    fn test_part1(#[case] input: &str, #[case] expected: i32) {
+        assert_eq!(part1(input), expected);
+    }
+
+    // #[rstest]
+    // #[case("[9] [*9] [/2] [1->9] [oct] [bksp]", 4268)]
+    // fn test_part2(#[case] input: &str, #[case] expected: i32) {
+    //     assert_eq!(part2(input), expected);
+    // }
+}
