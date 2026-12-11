@@ -4,7 +4,7 @@ const INPUT: &str = include_str!("../../input/day04.txt");
 
 fn main() {
     println!("Part 1: {}", part1(INPUT));
-    // println!("Part 2: {}", part2(INPUT));
+    println!("Part 2: {}", part2(INPUT));
 }
 
 fn part1(input: &str) -> i32 {
@@ -54,8 +54,10 @@ fn part1(input: &str) -> i32 {
     total
 }
 
-// fn part2(input: &str) -> i32 {
-// }
+fn part2(input: &str) -> i32 {
+    let barcode: String = input.lines().collect();
+    part1(&barcode)
+}
 
 #[cfg(test)]
 mod tests {
@@ -73,14 +75,12 @@ mod tests {
         assert_eq!(part1(input), expected);
     }
 
-    // #[rstest]
-    // #[case("rgbrgbrgbr", 3)]
-    // #[case("?rv", 2)]
-    // #[case("o??v???y", 5)]
-    // #[case("??bg?v??", 4)]
-    // #[case("??b?????", 1)]
-    // #[case("???", 1)]
-    // fn test_part2(#[case] input: &str, #[case] expected: i32) {
-    //     assert_eq!(part2(input), expected);
-    // }
+    #[rstest]
+    #[case(
+        "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r",
+        16
+    )]
+    fn test_part2(#[case] input: &str, #[case] expected: i32) {
+        assert_eq!(part2(input), expected);
+    }
 }
