@@ -12,17 +12,15 @@ fn part1(input: &str) -> i32 {
 
     let mut total = 0;
     for barcode in barcodes {
-        let length = barcode.len();
         let barcode_characters: Vec<char> = barcode.chars().collect();
-        let mut subset_found = false;
-        for i in 1..barcode.len() {
+        for i in 1..=barcode.len() {
             let subset = &barcode_characters[..i];
             let mut full_barcode: Vec<char> = Vec::new();
-            while full_barcode.len() < length {
-                full_barcode.extend_from_slice(&subset);
+            while full_barcode.len() < barcode_characters.len() {
+                full_barcode.extend_from_slice(subset);
             }
 
-            for (i, &c) in subset.into_iter().enumerate() {
+            for (i, &c) in subset.iter().enumerate() {
                 if c == '?' {
                     let mut curr = i;
                     let mut chars = HashSet::new();
@@ -43,19 +41,13 @@ fn part1(input: &str) -> i32 {
             }
 
             if barcode_characters
-                .clone()
-                .into_iter()
-                .zip(full_barcode.clone().into_iter().take(length))
-                .all(|(a, b)| a == '?' || a == b)
+                .iter()
+                .zip(full_barcode.iter())
+                .all(|(a, b)| *a == '?' || a == b)
             {
                 total += subset.len() as i32;
-                subset_found = true;
                 break;
             }
-        }
-
-        if !subset_found {
-            total += length as i32;
         }
     }
 
