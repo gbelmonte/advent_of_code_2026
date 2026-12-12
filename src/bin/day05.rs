@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 const INPUT: &str = include_str!("../../input/day05.txt");
 
 fn main() {
@@ -8,41 +10,55 @@ fn main() {
 fn part1(input: &str) -> i32 {
     let buttons: Vec<_> = input.split(' ').map(parse_button).collect();
 
-    0
+    let mut outputs = HashSet::new();
+    for i in 0..buttons.len() {
+        let first = buttons[i](0);
+        outputs.insert(first);
+        for j in 0..buttons.len() {
+            let second = buttons[j](first);
+            outputs.insert(second);
+            for button in &buttons {
+                outputs.insert(button(second));
+            }
+        }
+    }
+
+    outputs.into_iter().sum()
 }
 
 // fn part2(input: &str) -> i32 {
 
 // }
 
-fn parse_button(s: &str) -> Box<dyn Fn(i32) -> i32>{
-    let inner = s[1..s.len() - 1].to_string();
+fn parse_button(s: &str) -> Box<dyn Fn(i32) -> i32> {
+    let trimmed = s.trim();
+    let inner = trimmed[1..trimmed.len() - 1].to_string();
     if inner == "oct" {
         return Box::new(oct());
     } else if inner == "bksp" {
         return Box::new(bksp());
     }
 
-    let op = inner.chars().nth(0).unwrap();
+    let op = inner.chars().next().unwrap();
 
     match op {
         '*' => {
             let n = inner[1..].parse::<i32>().unwrap();
-            return Box::new(a_multiply(n));
-        },
+            Box::new(a_multiply(n))
+        }
         '/' => {
             let n = inner[1..].parse::<i32>().unwrap();
-            return Box::new(a_divide(n));
-        },
+            Box::new(a_divide(n))
+        }
         _ => {
             let parts: Vec<_> = inner.split("->").collect();
             if parts.len() == 2 {
                 let a = parts[0].parse::<i32>().unwrap();
                 let b = parts[1].parse::<i32>().unwrap();
-                return Box::new(a_to_b(a, b));
+                Box::new(a_to_b(a, b))
             } else {
                 let n = inner.parse::<i32>().unwrap();
-                return Box::new(a(n));
+                Box::new(a(n))
             }
         }
     }
@@ -61,20 +77,17 @@ fn a(a: i32) -> impl Fn(i32) -> i32 {
 }
 
 fn a_multiply(a: i32) -> impl Fn(i32) -> i32 {
-    move |input| {
-        input * a
-    }
+    move |input| input * a
 }
 
 fn a_divide(a: i32) -> impl Fn(i32) -> i32 {
-    move |input| {
-        input / a
-    }
+    move |input| input / a
 }
 
-fn a_to_b(a: i32, b:i32) -> impl Fn(i32) -> i32 {
+fn a_to_b(a: i32, b: i32) -> impl Fn(i32) -> i32 {
     move |input| {
-        input.to_string()
+        input
+            .to_string()
             .replace(&a.to_string(), &b.to_string())
             .parse::<i32>()
             .unwrap()
@@ -93,9 +106,7 @@ fn bksp() -> impl Fn(i32) -> i32 {
 }
 
 fn oct() -> impl Fn(i32) -> i32 {
-    move |input| {
-        format!("{:o}", input).to_string().parse::<i32>().unwrap()
-    }
+    move |input| format!("{:o}", input).to_string().parse::<i32>().unwrap()
 }
 
 #[cfg(test)]
